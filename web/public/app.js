@@ -259,7 +259,7 @@ async function chargerDashboardPage() {
       <section class="dashboard-welcome"><div><span class="dashboard-eyebrow">CENTRE DE CONTRÔLE</span><h3>Bienvenue dans Mirage Admin</h3><p>Vue d’ensemble du serveur et accès rapide aux outils de gestion.</p></div><button type="button" class="btn-secondaire" onclick="chargerDashboardPage()">↻ Actualiser</button></section>
       <section class="dashboard-stats">${cards.map(([key, icon, label, page]) => `<button type="button" class="dashboard-stat-card" onclick="chargerDonnees('${page}')"><span>${icon}</span><strong>${Number(data.counts?.[key]) || 0}</strong><small>${label}</small></button>`).join('')}</section>
       <section class="dashboard-shortcuts"><div class="section-titre">⚡ Accès rapides</div><div class="dashboard-shortcuts-grid">
-        <button class="dashboard-shortcut" onclick="chargerDonnees('profils')">👤 Gérer les profils</button><button class="dashboard-shortcut" onclick="chargerDonnees('inventaire')">🎒 Ouvrir les inventaires</button><button class="dashboard-shortcut" onclick="chargerDonnees('catalogue')">📦 Gérer les objets</button><button class="dashboard-shortcut" onclick="chargerDonnees('production')">🏭 Gérer les productions</button><button class="dashboard-shortcut" onclick="chargerDonnees('personnel')">👷 Gérer le personnel</button><button class="dashboard-shortcut" onclick="chargerDonnees('boutique')">🛒 Configurer la boutique</button><button class="dashboard-shortcut" onclick="chargerDonnees('missions')">🚀 Gérer les missions</button>
+        <button class="dashboard-shortcut" onclick="chargerDonnees('profils')">👤 Gérer les profils</button><button class="dashboard-shortcut" onclick="chargerDonnees('inventaire')">🎒 Ouvrir les inventaires</button><button class="dashboard-shortcut" onclick="chargerDonnees('catalogue')">📦 Gérer les objets</button><button class="dashboard-shortcut" onclick="chargerDonnees('production')">🏭 Gérer les productions</button><button class="dashboard-shortcut" onclick="chargerDonnees('personnel')">👷 Gérer le personnel</button><button class="dashboard-shortcut" onclick="chargerDonnees('boutique')">🛒 Configurer la boutique</button><button class="dashboard-shortcut" onclick="chargerDonnees('missions')">🚀 Gérer les missions</button><button class="dashboard-shortcut" onclick="chargerDonnees('planetes')">🪐 Gérer les planètes</button>
       </div></section>
       <section class="dashboard-recent"><div class="section-titre">🕘 Dernières modifications</div>${afficherListeRecenteDashboard(data.recent)}</section>`;
     setStatutConnexion(true);
@@ -359,6 +359,11 @@ async function chargerDonnees(collection) {
     document.getElementById('titre-section').textContent = 'Factions';
     document.getElementById('sous-titre').textContent = 'Troupes, chef, vaisseaux, joueurs et inventaire de chaque faction.';
     await chargerFactionsPage();
+  } else if (collection === 'planetes') {
+    searchWrap.hidden = true;
+    document.getElementById('titre-section').textContent = 'Planètes';
+    document.getElementById('sous-titre').textContent = 'Secteurs, systèmes stellaires et planètes : gouverneur, ressources, soldats et contrôle.';
+    await chargerPlanetesPage();
   } else if (collection === 'admin') {
     searchWrap.hidden = true;
     document.getElementById('titre-section').textContent = 'Admin';

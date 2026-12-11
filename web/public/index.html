@@ -6,7 +6,7 @@
 <title>Star wars : Mirage Admin</title>
 <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="factions.css">
-  <link rel="stylesheet" href="staff-blue-theme.css">
+  <link rel="stylesheet" href="planetes.css">
 <link rel="icon" href="logoad.jpg">
 </head>
 <body>
@@ -104,6 +104,11 @@
           <span class="nav-icon" aria-hidden="true">🎯</span>
           <span class="nav-label">Primes</span>
         </button>
+        <button class="nav-btn" data-collection="planetes" onclick="chargerDonnees('planetes')">
+          <span class="nav-icon" aria-hidden="true">🪐</span>
+          <span class="nav-label">Planètes</span>
+          <span class="nav-count" id="count-planetes"></span>
+        </button>
         <button class="nav-btn" data-collection="factions" onclick="chargerDonnees('factions')">
           <span class="nav-icon" aria-hidden="true">🏴</span>
           <span class="nav-label">Factions</span>
@@ -178,5 +183,6 @@
 
   <script src="app.js"></script>
   <script src="factions.js"></script>
+  <script src="planetes.js"></script>
 </body>
 </html>
