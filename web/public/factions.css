@@ -106,8 +106,6 @@
 .fac-ship-image-empty { display: grid; place-items: center; color: var(--text-muted); font-size: .8rem; }
 .fac-class-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: .75rem; opacity: .8; }
 .fac-class-meta > span:first-child, .fac-class-preview-info > span:first-of-type { font-family: monospace; }
-.fac-footprint { display: grid; grid-template-columns: repeat(var(--footprint-w), 9px); gap: 2px; width: max-content; }
-.fac-footprint i { display: block; width: 9px; height: 9px; border: 1px solid var(--border-gold); background: rgba(199,166,92,.4); border-radius: 1px; }
 .fac-ship-actions { flex-wrap: wrap; }
 .fac-ship-actions button { flex: 1 1 40%; }
 .fac-ship-actions button:disabled { opacity: .35; cursor: not-allowed; }
@@ -116,7 +114,6 @@
 .fac-class-preview-empty { display: grid; place-items: center; text-align: center; font-size: .75rem; opacity: .55; }
 .fac-class-preview-info { display: flex; flex-direction: column; gap: 5px; font-size: .8rem; }
 .fac-class-preview-info strong { color: #fff; font-size: .95rem; }
-.fac-class-preview-info .fac-footprint { margin-top: 4px; }
 @media (max-width: 520px) { .fac-class-preview { align-items: flex-start; flex-direction: column; } }
 
 /* ---------- Joueurs ---------- */

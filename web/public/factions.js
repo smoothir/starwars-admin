@@ -308,12 +308,6 @@ function facRender() {
     ${inventorySection}`;
 }
 
-function facFootprintHTML(width, length) {
-  const w = Math.max(1, Math.min(6, Number(width) || 1));
-  const l = Math.max(1, Math.min(10, Number(length) || 1));
-  return `<div class="fac-footprint" style="--footprint-w:${w};--footprint-l:${l}" aria-label="Empreinte ${w} par ${l}">${Array.from({ length: w * l }, () => '<i></i>').join('')}</div>`;
-}
-
 function facShipHTML(s) {
   const cls = facState.meta.classes.find(c => c.key === s.classKey);
   const players = facState.players;
@@ -330,10 +324,10 @@ function facShipHTML(s) {
   return `<div class="fac-ship">
     ${cls?.image ? `<img class="fac-ship-image" src="${escapeAttr(cls.image)}" alt="Illustration ${escapeAttr(cls.label)}" loading="lazy">` : '<div class="fac-ship-image fac-ship-image-empty">Aucune image de classe</div>'}
     <div class="fac-ship-top"><strong class="fac-ship-name">${escapeHtml(s.name)}</strong><span class="fac-ship-class">${escapeHtml(s.className)}</span></div>
-    <div class="fac-class-meta"><span>${escapeHtml(cls?.id || s.classId || 'ID non défini')}</span><span>${escapeHtml(cls?.size || '')}</span><span>Gabarit : ${facNum(s.mapWidth || 1)} × ${facNum(s.mapLength || 1)}</span>${facFootprintHTML(s.mapWidth, s.mapLength)}</div>
+    <div class="fac-class-meta"><span>${escapeHtml(cls?.id || s.classId || 'ID non défini')}</span><span>${escapeHtml(cls?.size || '')}</span><span>Gabarit : ${facNum(s.mapWidth || 1)} × ${facNum(s.mapLength || 1)}</span></div>
     <div class="fac-stats">
       <div><span>Points de vie</span>${facNum(s.hp)} / ${facNum(s.hpMax)}</div><div><span>Bouclier</span>${facNum(s.shield)} / ${facNum(s.shieldMax)}</div>
-      <div><span>Équipage</span>${facNum(s.crew)} / ${facNum(s.crewMax)}</div><div><span>Portée</span>${s.range} cases</div>
+      <div><span>Équipage</span>${facNum(s.crew)} / ${facNum(s.crewMax)}</div><div><span>Portée</span>${facNum(s.range)}</div>
       <div><span>Tir de barrage</span>${facNum(s.barrage)}</div><div><span>Tir ciblé</span>${facNum(s.focus)}</div>
     </div>
     <div class="fac-ship-grades"><div><span class="fac-label">Grades autorisés</span><div class="fac-grade-chips">${gradeMarkup}</div></div><button class="btn-secondaire" onclick="facOuvrirPermissionsVaisseau('${jsAttr(s.id)}')">Gérer les grades</button></div>
@@ -657,9 +651,9 @@ function facOuvrirVaisseau(shipId) {
       <div class="fac-class-preview full" id="fv-class-preview"></div>
       ${state.isStaff ? '<label class="full"><span class="fac-label">Illustration de cette catégorie</span><input id="fv-class-image" class="fac-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="facUploaderImageClasse(this)"><span class="fac-hint">PNG, JPEG, WEBP ou GIF · 4 Mo maximum. L’image sera enregistrée dans web/ship.</span></label>' : ''}
       ${field('fv-hp', 'PV max', v.hpMax, 'min="1"')}${field('fv-shield', 'Bouclier max', v.shieldMax)}
-      ${field('fv-crew', 'Équipage max', v.crewMax)}${field('fv-range', 'Portée (cases)', v.range, 'min="1"')}
+      ${field('fv-crew', 'Équipage max', v.crewMax)}${field('fv-range', 'Portée', v.range, 'min="1"')}
       ${field('fv-barrage', 'Dégâts tir de barrage', v.barrage)}${field('fv-focus', 'Dégâts tir ciblé', v.focus)}
-      ${field('fv-map-width', 'Cases en largeur (X)', v.mapWidth, 'min="1" max="10"')}${field('fv-map-length', 'Cases en longueur (Y)', v.mapLength, 'min="1" max="10"')}
+      ${field('fv-map-width', 'Largeur du gabarit', v.mapWidth, 'min="1" max="10"')}${field('fv-map-length', 'Longueur du gabarit', v.mapLength, 'min="1" max="10"')}
     </div>
     ${ship ? '<p class="fac-hint" style="margin-top:14px">Les PV, boucliers et l’équipage actuels sont conservés. Utilise « Réparer » pour les restaurer.</p>' : '<p class="fac-hint" style="margin-top:14px">Le gabarit reprend la taille par défaut de la classe, mais peut être ajusté pour ce vaisseau.</p>'}
     <div class="fac-modal-actions"><button class="btn-secondaire" onclick="facFermerModale()">Annuler</button><button class="btn-principal" onclick="facSauverVaisseau(${ship ? `'${jsAttr(ship.id)}'` : 'null'})">${ship ? 'Enregistrer' : 'Créer'}</button></div>
@@ -676,7 +670,7 @@ function facMettreAJourApercuClasse() {
   if (!cls || !target) return;
   const width = cls.defaults.mapWidth || 1;
   const length = cls.defaults.mapLength || 1;
-  target.innerHTML = `${cls.image ? `<img src="${escapeAttr(cls.image)}" alt="${escapeAttr(cls.label)}">` : '<div class="fac-class-preview-empty">Illustration non définie</div>'}<div class="fac-class-preview-info"><strong>${escapeHtml(cls.label)}</strong><span>ID : ${escapeHtml(cls.id)}</span><span>Longueur réelle : ${escapeHtml(cls.size)}</span><span>Empreinte : ${width} × ${length} cases</span>${facFootprintHTML(width, length)}</div>`;
+  target.innerHTML = `${cls.image ? `<img src="${escapeAttr(cls.image)}" alt="${escapeAttr(cls.label)}">` : '<div class="fac-class-preview-empty">Illustration non définie</div>'}<div class="fac-class-preview-info"><strong>${escapeHtml(cls.label)}</strong><span>ID : ${escapeHtml(cls.id)}</span><span>Longueur réelle : ${escapeHtml(cls.size)}</span><span>Gabarit : ${width} × ${length}</span></div>`;
 }
 
 async function facUploaderImageClasse(input) {
