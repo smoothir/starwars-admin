@@ -329,6 +329,7 @@ function facShipHTML(s) {
       <div><span>Points de vie</span>${facNum(s.hp)} / ${facNum(s.hpMax)}</div><div><span>Bouclier</span>${facNum(s.shield)} / ${facNum(s.shieldMax)}</div>
       <div><span>Équipage</span>${facNum(s.crew)} / ${facNum(s.crewMax)}</div><div><span>Portée</span>${facNum(s.range)}</div>
       <div><span>Tir de barrage</span>${facNum(s.barrage)}</div><div><span>Tir ciblé</span>${facNum(s.focus)}</div>
+      <div><span>Puissance de déplacement</span>${facNum(s.move)} case${Number(s.move) > 1 ? 's' : ''} / tour</div>
     </div>
     <div class="fac-ship-grades"><div><span class="fac-label">Grades autorisés</span><div class="fac-grade-chips">${gradeMarkup}</div></div><button class="btn-secondaire" onclick="facOuvrirPermissionsVaisseau('${jsAttr(s.id)}')">Gérer les grades</button></div>
     <div class="fac-ship-pilot" id="fac-ship-pilot-${jsAttr(s.id)}">${facPilotControlHTML(s, players)}</div>
@@ -635,8 +636,8 @@ function facOuvrirVaisseau(shipId) {
   const ship = shipId ? facState.data.ships.find(s => s.id === shipId) : null;
   const classes = facState.meta.classes;
   const base = ship || { classKey: classes[0].key, ...Object.fromEntries(Object.entries(classes[0].defaults).map(([k, v]) => [k, v])), mapWidth: classes[0].defaults.mapWidth, mapLength: classes[0].defaults.mapLength };
-  const v = ship ? { name: ship.name, classKey: ship.classKey, hpMax: ship.hpMax, shieldMax: ship.shieldMax, range: ship.range, crewMax: ship.crewMax, mapWidth: ship.mapWidth, mapLength: ship.mapLength, barrage: ship.barrage, focus: ship.focus }
-    : { name: '', classKey: base.classKey, hpMax: base.hp, shieldMax: base.shield, range: base.range, crewMax: base.crew, mapWidth: base.mapWidth, mapLength: base.mapLength, barrage: base.barrage, focus: base.focus };
+  const v = ship ? { name: ship.name, classKey: ship.classKey, hpMax: ship.hpMax, shieldMax: ship.shieldMax, range: ship.range, crewMax: ship.crewMax, mapWidth: ship.mapWidth, mapLength: ship.mapLength, barrage: ship.barrage, focus: ship.focus, move: ship.move }
+    : { name: '', classKey: base.classKey, hpMax: base.hp, shieldMax: base.shield, range: base.range, crewMax: base.crew, mapWidth: base.mapWidth, mapLength: base.mapLength, barrage: base.barrage, focus: base.focus, move: base.move };
   facFermerModale();
   const overlay = document.createElement('div');
   overlay.id = 'fac-overlay';
@@ -654,6 +655,8 @@ function facOuvrirVaisseau(shipId) {
       ${field('fv-crew', 'Équipage max', v.crewMax)}${field('fv-range', 'Portée', v.range, 'min="1"')}
       ${field('fv-barrage', 'Dégâts tir de barrage', v.barrage)}${field('fv-focus', 'Dégâts tir ciblé', v.focus)}
       ${field('fv-map-width', 'Largeur du gabarit', v.mapWidth, 'min="1" max="10"')}${field('fv-map-length', 'Longueur du gabarit', v.mapLength, 'min="1" max="10"')}
+      ${field('fv-move', 'Puissance de déplacement (cases / tour)', v.move ?? 2, 'min="1" max="10"')}
+      <span class="fac-hint" style="align-self:end">Cases parcourues en bataille à pleine puissance (1 à 10). Les joueurs peuvent ensuite choisir une puissance plus faible à chaque tour ; un virage serré réduit toujours la distance.</span>
     </div>
     ${ship ? '<p class="fac-hint" style="margin-top:14px">Les PV, boucliers et l’équipage actuels sont conservés. Utilise « Réparer » pour les restaurer.</p>' : '<p class="fac-hint" style="margin-top:14px">Le gabarit reprend la taille par défaut de la classe, mais peut être ajusté pour ce vaisseau.</p>'}
     <div class="fac-modal-actions"><button class="btn-secondaire" onclick="facFermerModale()">Annuler</button><button class="btn-principal" onclick="facSauverVaisseau(${ship ? `'${jsAttr(ship.id)}'` : 'null'})">${ship ? 'Enregistrer' : 'Créer'}</button></div>
@@ -701,7 +704,7 @@ function facAppliquerClasse() {
   if (!cls) return;
   const set = (id, value) => { document.getElementById(id).value = value; };
   set('fv-hp', cls.defaults.hp); set('fv-shield', cls.defaults.shield); set('fv-crew', cls.defaults.crew);
-  set('fv-range', cls.defaults.range); set('fv-barrage', cls.defaults.barrage); set('fv-focus', cls.defaults.focus);
+  set('fv-range', cls.defaults.range); set('fv-barrage', cls.defaults.barrage); set('fv-focus', cls.defaults.focus); set('fv-move', cls.defaults.move ?? 2);
   facMettreAJourApercuClasse();
 }
 
@@ -710,7 +713,7 @@ async function facSauverVaisseau(shipId) {
   const body = {
     name: val('fv-name'), classKey: val('fv-class'),
     hpMax: Number(val('fv-hp')), shieldMax: Number(val('fv-shield')), crewMax: Number(val('fv-crew')),
-    range: Number(val('fv-range')), barrage: Number(val('fv-barrage')), focus: Number(val('fv-focus')),
+    range: Number(val('fv-range')), barrage: Number(val('fv-barrage')), focus: Number(val('fv-focus')), move: Number(val('fv-move')),
     mapWidth: Number(val('fv-map-width')), mapLength: Number(val('fv-map-length')),
   };
   try {
