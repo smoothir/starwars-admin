@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const { connect, getPossessionsCollection } = require('./mongo.js');
 const inv = require('./invStore.js');
 const factions = require('./factionStore.js');
+const planetStore = require('./planetStore.js');
 const { CREDITS_ITEM_ID } = factions;
 
 const KINDS = ['batiment', 'zone_planetaire', 'planete', 'cantina', 'autre'];
@@ -33,6 +34,10 @@ async function normalizePossession(body, previous = null) {
   const description = cleanText(b.description ?? previous?.description, 1000);
   if (!name) throw new Error('Le nom de la possession est obligatoire.');
   if (!KINDS.includes(kind)) throw new Error('Type de possession invalide.');
+  // Une possession appartient à un secteur (facultatif) : les productions qui l'exigent en héritent.
+  const rawSector = b.sectorId !== undefined ? b.sectorId : previous?.sectorId;
+  const sectorId = cleanText(rawSector, 100) || null;
+  if (sectorId && !(await planetStore.getSector(sectorId))) throw new Error('Secteur introuvable.');
   const incoming = b.generation || previous?.generation || {};
   const enabled = Boolean(incoming.enabled);
   let generation = { enabled: false, type: null, itemId: null, quantity: 0, intervalMinutes: 0 };
@@ -46,7 +51,7 @@ async function normalizePossession(body, previous = null) {
     if (type === 'item' && !(await (await connect()).collection('item_catalog').findOne({ _id: itemId }, { projection: { _id: 1 } }))) throw new Error('L’objet à générer n’existe pas dans le catalogue.');
     generation = { enabled: true, type, itemId, quantity, intervalMinutes };
   }
-  return { name, kind, description, generation, updatedAt: new Date() };
+  return { name, kind, description, sectorId, generation, updatedAt: new Date() };
 }
 async function createPossession(ownerType, ownerId, body) {
   ownerType = String(ownerType || ''); ownerId = String(ownerId || '').trim();

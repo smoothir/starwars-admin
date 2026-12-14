@@ -467,13 +467,14 @@ async function ouvrirPossessionsProfil(profileId, profileName = profileId) {
   try {
     const response = await apiFetch(`/api/profils/${encodeURIComponent(profileId)}/possessions`);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const [possessions, catalogueResponse] = await Promise.all([
-      response.json(), apiFetch('/api/inventaire/catalogue/meta'),
+    const [possessions, catalogueResponse, sectorsResponse] = await Promise.all([
+      response.json(), apiFetch('/api/inventaire/catalogue/meta'), apiFetch('/api/planetes/secteurs'),
     ]);
+    const sectors = sectorsResponse.ok ? await sectorsResponse.json().catch(() => []) : [];
     if (!catalogueResponse.ok) throw new Error(`Catalogue : HTTP ${catalogueResponse.status}`);
     const catalogue = await catalogueResponse.json();
     state.catalogue = catalogueValide(catalogue);
-    profilPossessionsActuel = { id: String(profileId), name: String(profileName), items: Array.isArray(possessions) ? possessions : [] };
+    profilPossessionsActuel = { id: String(profileId), name: String(profileName), items: Array.isArray(possessions) ? possessions : [], sectors: Array.isArray(sectors) ? sectors : [] };
     rendreModalePossessionsProfil();
   } catch (err) { toast(`Impossible de charger les possessions : ${err.message}`, 'erreur'); }
 }
@@ -500,6 +501,7 @@ function rendreModalePossessionsProfil(editId = null) {
     <div class="fac-form">
       <label class="full"><span class="fac-label">Nom</span><input id="pp-name" class="fac-input" maxlength="100" value="${escapeAttr(edit?.name || '')}" placeholder="Ex. Cantina de Mos Eisley"></label>
       <label><span class="fac-label">Type</span><select id="pp-kind" class="fac-select">${POSSESSION_KINDS.map(([k, label]) => `<option value="${k}" ${edit?.kind === k ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
+      <label><span class="fac-label">Secteur</span><select id="pp-sector" class="fac-select"><option value="">Aucun</option>${(profilPossessionsActuel.sectors || []).map(sec => `<option value="${escapeAttr(sec.id)}" ${edit?.sectorId === sec.id ? 'selected' : ''}>${escapeHtml(`${sec.emoji || '🌌'} ${sec.name}`)}</option>`).join('')}</select></label>
       <label class="full"><span class="fac-label">Description</span><textarea id="pp-description" class="fac-input" rows="2">${escapeHtml(edit?.description || '')}</textarea></label>
       <label class="full fac-possession-toggle"><input id="pp-generation-enabled" type="checkbox" ${edit?.generation?.enabled ? 'checked' : ''} onchange="document.getElementById('pp-generation-fields').hidden = !this.checked"><span>Activer une génération automatique</span></label>
       <div id="pp-generation-fields" class="fac-form full" ${edit?.generation?.enabled ? '' : 'hidden'}>
@@ -522,6 +524,7 @@ async function enregistrerPossessionProfil(editId = '') {
   const payload = {
     name: document.getElementById('pp-name')?.value || '',
     kind: document.getElementById('pp-kind')?.value || 'autre',
+    sectorId: document.getElementById('pp-sector')?.value || null,
     description: document.getElementById('pp-description')?.value || '',
     generation: { enabled: generationEnabled, type, itemId: type === 'item' ? document.getElementById('pp-item')?.value : null,
       quantity: Number(document.getElementById('pp-quantity')?.value) || 1,

@@ -39,6 +39,15 @@ function register(app, { logFromReq }) {
     try { res.set('Cache-Control', 'no-store'); res.json(await buildOverview()); } catch (err) { fail(res, err, 500); }
   });
 
+  // Liste légère des secteurs (pour rattacher une possession à un secteur).
+  app.get(`${base}/secteurs`, async (req, res) => {
+    try {
+      const sectors = await store.listSectors();
+      res.set('Cache-Control', 'no-store');
+      res.json(sectors.map(s => ({ id: String(s._id), name: s.name, emoji: s.emoji || '🌌' })));
+    } catch (err) { fail(res, err, 500); }
+  });
+
   // Personnages proposés comme gouverneurs (liste légère).
   app.get(`${base}/personnages`, async (req, res) => {
     try {

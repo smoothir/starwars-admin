@@ -451,6 +451,9 @@ async function facOuvrirPossession(possessionId = null) {
   const possession = possessionId ? (facState.data?.possessions || []).find(p => p._id === possessionId) : null;
   if (possessionId && !possession) return toast('Possession introuvable.', 'erreur');
   try { await facChargerCatalogue(); } catch (err) { return toast(err.message, 'erreur'); }
+  let sectors = [];
+  try { const r = await apiFetch('/api/planetes/secteurs'); if (r.ok) sectors = await r.json(); } catch { /* secteurs facultatifs */ }
+  const sectorOptions = (Array.isArray(sectors) ? sectors : []).map(sec => `<option value="${escapeAttr(sec.id)}" ${possession?.sectorId === sec.id ? 'selected' : ''}>${escapeHtml(`${sec.emoji || '🌌'} ${sec.name}`)}</option>`).join('');
   facFermerModale();
   const overlay = document.createElement('div'); overlay.id = 'fac-overlay'; overlay.className = 'fac-overlay';
   overlay.onclick = e => { if (e.target === overlay) facFermerModale(); };
@@ -461,6 +464,7 @@ async function facOuvrirPossession(possessionId = null) {
   overlay.innerHTML = `<div class="fac-modal fac-possession-modal"><h3>${possession ? 'Modifier la possession' : 'Nouvelle possession de faction'}</h3><div class="fac-form">
     <label class="full"><span class="fac-label">Nom</span><input id="fp-name" class="fac-input" maxlength="100" value="${escapeAttr(possession?.name || '')}" placeholder="Ex. Chantier naval de Corellia"></label>
     <label><span class="fac-label">Type</span><select id="fp-kind" class="fac-select">${FAC_POSSESSION_KINDS.map(([key,label]) => `<option value="${key}" ${possession?.kind === key ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
+    <label><span class="fac-label">Secteur</span><select id="fp-sector" class="fac-select"><option value="">Aucun</option>${sectorOptions}</select></label>
     <label class="full"><span class="fac-label">Description</span><textarea id="fp-description" class="fac-input" rows="2">${escapeHtml(possession?.description || '')}</textarea></label>
     <label class="full fac-possession-toggle"><input id="fp-generation-enabled" type="checkbox" ${possession?.generation?.enabled ? 'checked' : ''} onchange="document.getElementById('fp-generation-fields').hidden = !this.checked"><span>Activer la génération automatique</span></label>
     <div id="fp-generation-fields" class="fac-form full" ${possession?.generation?.enabled ? '' : 'hidden'}>
@@ -479,6 +483,7 @@ async function facSauverPossession(possessionId = null) {
   const payload = {
     name: document.getElementById('fp-name')?.value || '',
     kind: document.getElementById('fp-kind')?.value || 'autre',
+    sectorId: document.getElementById('fp-sector')?.value || null,
     description: document.getElementById('fp-description')?.value || '',
     generation: { enabled, type, itemId: type === 'item' ? document.getElementById('fp-item')?.value : null,
       quantity: Number(document.getElementById('fp-quantity')?.value) || 1,
@@ -655,8 +660,8 @@ function facOuvrirVaisseau(shipId) {
       ${field('fv-crew', 'Équipage max', v.crewMax)}${field('fv-range', 'Portée', v.range, 'min="1"')}
       ${field('fv-barrage', 'Dégâts tir de barrage', v.barrage)}${field('fv-focus', 'Dégâts tir ciblé', v.focus)}
       ${field('fv-map-width', 'Largeur du gabarit', v.mapWidth, 'min="1" max="10"')}${field('fv-map-length', 'Longueur du gabarit', v.mapLength, 'min="1" max="10"')}
-      ${field('fv-move', 'Puissance de déplacement (cases / tour)', v.move ?? 2, 'min="1" max="10"')}
-      <span class="fac-hint" style="align-self:end">Cases parcourues en bataille à pleine puissance (1 à 10). Les joueurs peuvent ensuite choisir une puissance plus faible à chaque tour ; un virage serré réduit toujours la distance.</span>
+      ${field('fv-move', 'Puissance de déplacement (cases / tour)', v.move ?? 2, 'min="1" max="3"')}
+      <span class="fac-hint" style="align-self:end">Cases parcourues en bataille à pleine puissance (1 à 3). Les joueurs peuvent ensuite choisir une puissance plus faible à chaque tour ; un virage serré réduit toujours la distance.</span>
     </div>
     ${ship ? '<p class="fac-hint" style="margin-top:14px">Les PV, boucliers et l’équipage actuels sont conservés. Utilise « Réparer » pour les restaurer.</p>' : '<p class="fac-hint" style="margin-top:14px">Le gabarit reprend la taille par défaut de la classe, mais peut être ajusté pour ce vaisseau.</p>'}
     <div class="fac-modal-actions"><button class="btn-secondaire" onclick="facFermerModale()">Annuler</button><button class="btn-principal" onclick="facSauverVaisseau(${ship ? `'${jsAttr(ship.id)}'` : 'null'})">${ship ? 'Enregistrer' : 'Créer'}</button></div>
