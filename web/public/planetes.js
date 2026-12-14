@@ -37,7 +37,7 @@ async function chargerPlanetesPage() {
     majCompteur('planetes', data.planets.length);
     planRender();
   } catch (err) {
-    contenu.innerHTML = `<div class="etat-vide"><p>Impossible de charger les planètes.</p><span class="etat-vide-sub">${escapeHtml(err.message)}</span></div>`;
+    contenu.innerHTML = `<div class="etat-vide"><p>Impossible de charger la zone.</p><span class="etat-vide-sub">${escapeHtml(err.message)}</span></div>`;
   }
 }
 
