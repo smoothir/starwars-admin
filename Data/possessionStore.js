@@ -6,7 +6,7 @@ const factions = require('./factionStore.js');
 const planetStore = require('./planetStore.js');
 const { CREDITS_ITEM_ID } = factions;
 
-const KINDS = ['batiment', 'zone_planetaire', 'planete', 'cantina', 'autre'];
+const KINDS = ['avant_poste', 'base', 'village', 'cantina'];
 const GENERATION_TYPES = ['credits', 'item'];
 const MAX_INTERVAL_MINUTES = 525600;
 let generationBusy = false;
@@ -30,10 +30,11 @@ async function getPossession(id) {
 async function normalizePossession(body, previous = null) {
   const b = body || {};
   const name = cleanText(b.name ?? previous?.name, 100);
-  const kind = String(b.kind ?? previous?.kind ?? 'autre');
+  const kind = String(b.kind ?? previous?.kind ?? 'base');
   const description = cleanText(b.description ?? previous?.description, 1000);
   if (!name) throw new Error('Le nom de la possession est obligatoire.');
-  if (!KINDS.includes(kind)) throw new Error('Type de possession invalide.');
+  // Les anciens types (bâtiment, planète…) restent tolérés tant qu'on ne les modifie pas.
+  if (!KINDS.includes(kind) && kind !== previous?.kind) throw new Error('Type de possession invalide.');
   // Une possession appartient à un secteur (facultatif) : les productions qui l'exigent en héritent.
   const rawSector = b.sectorId !== undefined ? b.sectorId : previous?.sectorId;
   const sectorId = cleanText(rawSector, 100) || null;

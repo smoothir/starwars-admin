@@ -2,7 +2,7 @@
 // Utilise les fonctions globales de app.js : apiFetch, escapeHtml, jsAttr, toast, confirmerAction.
 
 const facState = { gradesOpen: false, gradesEdit: false, meta: null, list: [], key: null, data: null, players: { ready: false, loading: false, players: [], profiles: [] }, roles: [], rolesReady: false, catalogue: [], catalogueLoaded: false };
-const FAC_POSSESSION_KINDS = [['batiment','Bâtiment'],['zone_planetaire','Zone planétaire'],['planete','Planète'],['cantina','Cantina'],['autre','Autre']];
+const FAC_POSSESSION_KINDS = [['avant_poste','Avant-poste'],['base','Base'],['village','Village'],['cantina','Cantina']];
 let facCataloguePromise = null;
 
 async function facApi(url, method = 'GET', body) {
@@ -440,7 +440,7 @@ async function facSupprimerFaction() {
 }
 
 function facPossessionCardHTML(p) {
-  const kind = FAC_POSSESSION_KINDS.find(([key]) => key === p.kind)?.[1] || 'Autre';
+  const kind = FAC_POSSESSION_KINDS.find(([key]) => key === p.kind)?.[1] || '—';
   const generation = p.generation?.enabled
     ? `${p.generation.type === 'credits' ? 'Crédits' : facItemInfo(p.generation.itemId).name} · ${facNum(p.generation.quantity)} toutes les ${facNum(p.generation.intervalMinutes)} min`
     : 'Aucune génération automatique';

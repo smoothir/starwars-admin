@@ -459,8 +459,7 @@ function ligneHTML(item, index) {
 // -----------------------------------------------------------------------
 let profilPossessionsActuel = null;
 const POSSESSION_KINDS = [
-  ['batiment', 'Bâtiment'], ['zone_planetaire', 'Zone planétaire'], ['planete', 'Planète'],
-  ['cantina', 'Cantina'], ['autre', 'Autre'],
+  ['avant_poste', 'Avant-poste'], ['base', 'Base'], ['village', 'Village'], ['cantina', 'Cantina'],
 ];
 
 async function ouvrirPossessionsProfil(profileId, profileName = profileId) {
@@ -491,7 +490,7 @@ function rendreModalePossessionsProfil(editId = null) {
   const itemOptions = state.catalogue.map(item => `<option value="${escapeAttr(item.id)}" ${String(edit?.generation?.itemId || '') === String(item.id) ? 'selected' : ''}>${escapeHtml(`${item.emoji || '📦'} ${item.name || item.id}`)}</option>`).join('');
   const list = profilPossessionsActuel.items.map(p => {
     const gen = p.generation?.enabled ? (p.generation.type === 'credits' ? `${p.generation.quantity} crédits` : `${p.generation.quantity} × ${state.catalogue.find(i => i.id === p.generation.itemId)?.name || p.generation.itemId}`) + ` toutes les ${p.generation.intervalMinutes} min` : 'Aucune génération';
-    const kind = POSSESSION_KINDS.find(([k]) => k === p.kind)?.[1] || 'Autre';
+    const kind = POSSESSION_KINDS.find(([k]) => k === p.kind)?.[1] || '—';
     return `<article class="fac-possession-card"><div><strong>${escapeHtml(p.name)}</strong><span>${escapeHtml(kind)} · ${escapeHtml(gen)}</span><small>${escapeHtml(p.description || 'Aucune description.')}</small></div><div class="fac-possession-actions"><button class="btn-secondaire" onclick="rendreModalePossessionsProfil('${jsAttr(p._id)}')">Modifier</button><button class="btn-secondaire btn-danger" onclick="supprimerPossessionProfil('${jsAttr(p._id)}')">Supprimer</button></div></article>`;
   }).join('') || '<div class="fac-note">Ce personnage ne possède encore aucun bâtiment, zone, planète ou établissement.</div>';
   overlay.innerHTML = `<div class="fac-modal fac-possession-modal">
