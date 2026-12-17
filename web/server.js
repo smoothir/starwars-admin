@@ -1130,6 +1130,8 @@ async function normaliserProduction(body) {
   const outputs = await normaliserListeProduction(body?.outputs, 'Objets produits');
   const minutesPerUnit = normaliserDuree(body?.minutesPerUnit, 'La durée par unité');
   const requiredPossessionId = String(body?.requiredPossessionId || '').trim() || null;
+  // Ce que le joueur doit avoir pour affecter ce personnel : une possession (défaut) ou un vaisseau (pilote).
+  const assignmentRequirement = body?.assignmentRequirement === 'ship' ? 'ship' : 'possession';
   if (requiredPossessionId && !await possessionStore.getPossession(requiredPossessionId)) throw new Error('La possession requise est introuvable.');
   return { ...base, requirements, outputs, minutesPerUnit, requiredPossessionId };
 }
@@ -1154,7 +1156,7 @@ async function normaliserPersonnelType(body) {
     // Les activités peuvent produire sans consommable de cycle ; les besoins
     // quotidiens restent configurés séparément dans dailyUpkeep.
   }
-  return { ...base, purchaseCost, requirements, outputs, dailyUpkeep, minutesPerCycle, productionRecipeId, requiredPossessionId };
+  return { ...base, purchaseCost, requirements, outputs, dailyUpkeep, minutesPerCycle, productionRecipeId, requiredPossessionId, assignmentRequirement };
 }
 
 app.get('/api/productions', async (req, res) => {

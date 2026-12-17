@@ -2683,6 +2683,7 @@ function ouvrirEditeurPersonnelType(typeId) {
     <div id="personnel-purchase-cost" class="production-item-list">${purchaseCost.map(row => ligneObjetProductionHTML('purchaseCost', row)).join('')}</div><button type="button" class="btn-secondaire production-add-row" onclick="ajouterLigneProduction('purchaseCost')">＋ Ajouter un objet au coût d’achat</button>
     <div class="section-titre">🌙 Entretien quotidien</div><p class="section-note">Ces objets sont consommés une fois par jour à 00 h, heure de Paris. S’ils manquent, le personnel est mis en pause jusqu’au ravitaillement.</p>
     <div id="personnel-daily-upkeep" class="production-item-list">${dailyUpkeep.map(row => ligneObjetProductionHTML('dailyUpkeep', row)).join('')}</div><button type="button" class="btn-secondaire production-add-row" onclick="ajouterLigneProduction('dailyUpkeep')">＋ Ajouter un consommable quotidien</button>
+    <div class="section-titre">🧭 Condition pour affecter ce personnel</div><div class="champ"><label for="f-personnel-requirement">Le joueur doit posséder</label><select id="f-personnel-requirement"><option value="possession" ${type?.assignmentRequirement !== 'ship' ? 'selected' : ''}>Au moins une possession</option><option value="ship" ${type?.assignmentRequirement === 'ship' ? 'selected' : ''}>Au moins un vaisseau (métier de pilote)</option></select></div><p class="section-note">Par défaut, il faut au moins une possession (avant-poste, base, village, cantina). Pour un pilote, choisis « vaisseau » : une possession ne suffit plus, il faut un vaisseau affecté au joueur.</p>
     <div class="section-titre">🏛️ Possession nécessaire au recrutement</div><div class="champ"><label for="f-personnel-possession">Possession exigée pour recruter ce métier</label><select id="f-personnel-possession">${optionsPossessionsProduction(type?.requiredPossessionId)}</select></div><p class="section-note">Le joueur doit avoir accès à cette possession. Pour une possession de faction, seul son chef peut recruter/affecter le personnel.</p>
     <div class="section-titre">🏭 Production associée (configurée par le staff)</div>
     <div class="champ"><label for="f-personnel-production">Production sur laquelle ce métier travaille</label><select id="f-personnel-production"><option value="">Aucune - métier général sans production automatique</option>${productionOptions}</select></div>
@@ -2728,6 +2729,7 @@ async function sauvegarderPersonnelType() {
       dailyUpkeep: collecterLignesProduction('personnel-daily-upkeep'),
       productionRecipeId: val('f-personnel-production') || null,
       requiredPossessionId: val('f-personnel-possession') || null,
+      assignmentRequirement: val('f-personnel-requirement') === 'ship' ? 'ship' : 'possession',
       // Conservé uniquement pour compatibilité avec les anciennes définitions.
       requirements: ancienneDefinition?.requirements || [],
       outputs: ancienneDefinition?.outputs || [],

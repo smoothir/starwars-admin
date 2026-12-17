@@ -80,7 +80,7 @@ async function deleteFactionDef(key) {
   const db = await connect();
   const [ships, battle, possession, profiles] = await Promise.all([
     db.collection('faction_ships').countDocuments({ factionKey: key }),
-    db.collection('battles').findOne({ status: { $in: ['preparation', 'active'] }, $or: ['A', 'B', 'C', 'D'].map(side => ({ [`sides.${side}.factionKey`]: key })) }),
+    db.collection('battles').findOne({ status: { $in: ['preparation', 'active'] }, $or: [{ 'sides.A.factionKey': key }, { 'sides.B.factionKey': key }] }),
     db.collection('possessions').findOne({ ownerType: 'faction', ownerId: key }),
     db.collection('profils').countDocuments({ categoryId: definition.categoryRoleId }),
   ]);
@@ -180,7 +180,7 @@ function normalizeShipFields(body, { partial = false, resetClassDefaults = false
   const cls = SHIP_CLASSES[out.classKey || b.classKey];
   const d = cls?.defaults || {};
   const fallback = { hpMax: d.hp, shieldMax: d.shield, crewMax: d.crew, range: d.range, barrage: d.barrage, focus: d.focus, move: d.move || 2, mapWidth: d.mapWidth || 1, mapLength: d.mapLength || 1 };
-  const limits = { hpMax: { min: 1, max: 1_000_000 }, shieldMax: { max: 1_000_000 }, crewMax: { max: 1_000_000 }, range: { min: 1, max: 50 }, barrage: { max: 100_000 }, focus: { max: 100_000 }, move: { min: 1, max: 3 }, mapWidth: { min: 1, max: 10 }, mapLength: { min: 1, max: 10 } };
+  const limits = { hpMax: { min: 1, max: 1_000_000 }, shieldMax: { max: 1_000_000 }, crewMax: { max: 1_000_000 }, range: { min: 1, max: 50 }, barrage: { max: 100_000 }, focus: { max: 100_000 }, move: { min: 1, max: 10 }, mapWidth: { min: 1, max: 10 }, mapLength: { min: 1, max: 10 } };
   for (const field of Object.keys(fallback)) {
     if (partial && !resetClassDefaults && b[field] === undefined) continue;
     const raw = b[field] === undefined || b[field] === null || b[field] === '' ? fallback[field] : b[field];
@@ -212,7 +212,7 @@ function shipFromDoc(doc) {
     mapWidth: toInt(doc.mapWidth ?? cls?.defaults?.mapWidth, { min: 1, max: 10, fallback: 1 }),
     mapLength: toInt(doc.mapLength ?? cls?.defaults?.mapLength, { min: 1, max: 10, fallback: 1 }),
     range: toInt(doc.range, { min: 1, max: 50, fallback: 1 }), barrage: toInt(doc.barrage), focus: toInt(doc.focus),
-    move: toInt(doc.move ?? cls?.defaults?.move, { min: 1, max: 3, fallback: 2 }),
+    move: toInt(doc.move ?? cls?.defaults?.move, { min: 1, max: 10, fallback: 2 }),
     assignedUserId: doc.assignedUserId || null,
     assignedProfileId: doc.assignedProfileId || null,
     assignedProfileName: doc.assignedProfileName || null,
@@ -224,25 +224,11 @@ async function listShips(factionKey) {
   const docs = await (await shipsCol()).find(factionKey ? { factionKey } : {}).sort({ name: 1 }).toArray();
   return docs.map(shipFromDoc);
 }
-/** Résumé de toutes les factions en deux lectures MongoDB, sans charger les vaisseaux complets. */
-async function listFactionSummaries() {
-  const defs = listFactionDefs();
-  if (!defs.length) return [];
-  const keys = defs.map(def => def.key);
-  const [states, counts] = await Promise.all([
-    (await factionsCol()).find({ _id: { $in: keys } }).project({ troops: 1, leaderUserId: 1, reputation: 1, items: 1 }).toArray(),
-    (await shipsCol()).aggregate([
-      { $match: { factionKey: { $in: keys } } },
-      { $group: { _id: '$factionKey', shipCount: { $sum: 1 } } },
-    ]).toArray(),
-  ]);
-  const stateByKey = new Map(states.map(doc => [doc._id, doc]));
-  const countByKey = new Map(counts.map(doc => [doc._id, doc.shipCount]));
-  return defs.map(def => {
-    const state = normalizeState(def.key, stateByKey.get(def.key));
-    return { ...def, troops: state.troops, credits: state.credits, reputation: state.reputation,
-      leaderUserId: state.leaderUserId, shipCount: countByKey.get(def.key) || 0 };
-  });
+/** Vaisseaux affectés à un joueur (utilisé pour les métiers de pilote). */
+async function listShipsForUser(userId) {
+  if (!userId) return [];
+  const docs = await (await shipsCol()).find({ assignedUserId: String(userId) }).toArray();
+  return docs.map(shipFromDoc);
 }
 async function getShipRecord(shipId) { return (await shipsCol()).findOne({ _id: String(shipId) }); }
 async function getShip(shipId) { return shipFromDoc(await getShipRecord(shipId)); }
@@ -335,7 +321,7 @@ async function transferShip(shipId, newFactionKey) {
   return getShip(shipId);
 }
 async function listShipClassImages() {
-  const docs = await (await connect()).collection(COLLECTION_CLASS_SETTINGS).find({}, { projection: { filename: 1 } }).toArray();
+  const docs = await (await connect()).collection(COLLECTION_CLASS_SETTINGS).find({}).toArray();
   return Object.fromEntries(docs.filter(d => d.filename).map(d => [d._id, d.filename]));
 }
 function imageValueToBuffer(value) {
@@ -375,7 +361,7 @@ async function setShipClassImage(classKey, filename, imageData = null) {
   return `/ship/${encodeURIComponent(safe)}`;
 }
 module.exports = {
-  repairShip, transferShip, assertShipNotInBattle, getShipRecord, listShipClassImages, getShipClassImageBuffer, setShipClassImage,
-  CREDITS_ITEM_ID, loadFactionDefs, updateFactionGrades, listFactionDefs, listFactionSummaries, getFactionDef, createFactionDef, deleteFactionDef, getFactionState, setTroops, adjustTroops, setLeader, setReputation,
+  listShipsForUser, repairShip, transferShip, assertShipNotInBattle, getShipRecord, listShipClassImages, getShipClassImageBuffer, setShipClassImage,
+  CREDITS_ITEM_ID, loadFactionDefs, updateFactionGrades, listFactionDefs, getFactionDef, createFactionDef, deleteFactionDef, getFactionState, setTroops, adjustTroops, setLeader, setReputation,
   setFactionItem, adjustFactionItem, listShips, getShip, createShip, updateShip, deleteShip, setShipAllowedGrades, assignShip,
 };

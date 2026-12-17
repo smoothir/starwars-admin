@@ -116,6 +116,19 @@ async function checkRequiredPossession(profile, possessionId, userId) {
   throw new Error('Propriétaire de possession invalide.');
 }
 
+/** Le joueur a-t-il au moins une possession (de son personnage, ou de sa faction dont il est le chef) ? */
+async function hasAnyPossession(profile, userId) {
+  if (profile?._id && (await listPossessions('profile', profile._id)).length) return true;
+  await factions.loadFactionDefs();
+  for (const def of factions.listFactionDefs()) {
+    if (String(profile?.categoryId || '') !== String(def.categoryRoleId)) continue;
+    const state = await factions.getFactionState(def.key);
+    if (String(state?.leaderUserId || '') !== String(userId)) continue;
+    if ((await listPossessions('faction', def.key)).length) return true;
+  }
+  return false;
+}
+
 async function processDueGeneration(now = new Date()) {
   if (generationBusy) return;
   generationBusy = true;
@@ -152,4 +165,4 @@ function init() {
   generationTimer.unref?.();
 }
 
-module.exports = { KINDS, listPossessions, getPossession, createPossession, updatePossession, deletePossession, checkRequiredPossession, processDueGeneration, init };
+module.exports = { KINDS, listPossessions, getPossession, createPossession, updatePossession, deletePossession, checkRequiredPossession, hasAnyPossession, processDueGeneration, init };
